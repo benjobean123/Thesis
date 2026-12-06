@@ -121,38 +121,36 @@ def reorder_scrum_sims(simDF):
 #     return simulations_df
 
 def add_simulations(simulationsDF):
-  key=len(scrumSimulations)
-  for i in range(len(simulationsDF)):
+  key = max(scrumSimulations.keys(), default=-1) + 1
+
+  for i, df in enumerate(simulationsDF.values()):
     print(scrumSimulations)
-    scrumSimulations[i + key] = pd.DataFrame(columns=simulationsDF[i].columns)
-    scrumSimulations[i + key] = pd.concat([scrumSimulations[i + key], simulationsDF[i]], ignore_index=True)
+    scrumSimulations[i + key] = df.copy()
   
   return scrumSimulations
 
 def calculate_performace_rank(performanceMetrics):
 
-# load metric sections into variables
-  sprints = performanceMetrics["Sprint"]
-  goals = performanceMetrics["Sprint Goal Completion"]
+# Load metric sections into variables
+  goal = performanceMetrics["Sprint Goal Completion"].strip().lower()
 
-# Perform processing to allow goals met to be a numerical value
-  for i in goals:
-    if i == "Yes":
-      goalsMet = 0
-      goalsMet += 1
+# Create performance map
+  performanceMap = {
+     "no": 1,
+     "partial": 2,
+     "yes": 3
+  }
 
-  for i in sprints:
-    totalSprints = 0
-    totalSprints += 1
-
-  completion = goalsMet/totalSprints
-
-  if completion <= 0.5:
+# Perform some data validation
+  if not goal:
+    print("sprint goal data empty")
     return "low"
-  elif completion < 1:
-    return "medium"
-  else:
-    return "high"
+  elif goal not in performanceMap:
+     print("goal data contains unexpected value(s)")
+     return "low"
+  
+# Perform performance encoding
+  return performanceMap[goal]
     
 
 def assign_performance_rank(simDF, performanceMetrics):
@@ -163,23 +161,31 @@ def assign_performance_rank(simDF, performanceMetrics):
   # 2 = Med Functioning
   # 3 = High Functioning
 
-  for i in performanceMetrics:
-    print(performanceMetrics[i])
-
-  performaceLevel=calculate_performace_rank(performanceMetrics)
-  
-
- 
-
-  performanceMap = {
-      "low": 1,
-      "medium": 2,
-      "high": 3
-  }
-
   simDF = simDF.copy()
 
-  simDF["Performance Rank"] = performanceMap[performaceLevel.lower()]
+  for key, df in simDF.items():
+
+      df = df.copy()
+
+      # Determine which sprint this dataframe represents
+      sprintNumber = df["Sprint"].iloc[0]
+
+      # Find the metrics associated with this sprint
+      sprintMetrics = performanceMetrics[performanceMetrics["Sprint"] == sprintNumber]
+
+      if len(sprintMetrics) != 1:
+        print("input is unexpected length")
+
+
+      # Calculate the performance rank
+      rank = calculate_performace_rank(sprintMetrics.iloc[0])
+
+      # Assign rank to each message in this sprint
+      df["Performance Rank"] = rank
+
+      simDF[key] = df
+
+  return simDF
 
 
 # clean the agile sims high functioning
@@ -196,7 +202,7 @@ for i in range(len(highFunctioningDF)):
 highFunctioningDFClean = reorder_scrum_sims(highFunctioningDFClean)
 
 highFunctioningDFClean = assign_performance_rank(highFunctioningDFClean, highFunctioningMetrics)
-#print(highFunctioningDFClean)
+print(highFunctioningDFClean)
 
 
 # clean the agile sims medium functioning
