@@ -203,6 +203,7 @@ highFunctioningDFClean = reorder_scrum_sims(highFunctioningDFClean)
 
 highFunctioningDFClean = assign_performance_rank(highFunctioningDFClean, highFunctioningMetrics)
 print(highFunctioningDFClean)
+print("just printed high functioning DF")
 
 
 # clean the agile sims medium functioning
@@ -217,6 +218,8 @@ for i in range(len(mediumFunctioningDF)):
 
 # reorder the sim columns
 mediumFunctioningDFClean = reorder_scrum_sims(mediumFunctioningDFClean)
+mediumFunctioningDFClean = assign_performance_rank(mediumFunctioningDFClean, mediumFunctioningMetrics)
+
 
 scrumSimulations = {}
 

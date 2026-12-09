@@ -30,9 +30,11 @@ clean_sims = [data[name] for name in sim_names]
 # Low: 7,8
 # Med: 9, 10
 # High: 11, 12
-#sim_classifications = [['low', 'low', 'medium', 'medium', 'high', 'high'][int(sim['SA'].median() + sim['SA'].mode()[0]) - 7] for sim in clean_sims]
-sim_classifications = [[1, 1, 2, 2, 3, 3][int(sim['TSA'].median() + sim['TSA'].mode()[0]) - 7] for sim in clean_sims]
-sim_classifications = [2, 3, 3, 1, 1, 2, 3, 2]
+##sim_classifications = [['low', 'low', 'medium', 'medium', 'high', 'high'][int(sim['SA'].median() + sim['SA'].mode()[0]) - 7] for sim in clean_sims]
+
+## Deprecated TSA based classification
+##sim_classifications = [[1, 1, 2, 2, 3, 3][int(sim['TSA'].median() + sim['TSA'].mode()[0]) - 7] for sim in clean_sims]
+sim_classifications = [int(sim["Performance Rank"].iloc[0]) for sim in clean_sims]
 print("Sim Classifications")
 print(sim_classifications)
 #print(sim_part_0_average_turn_taking)
@@ -114,8 +116,6 @@ print("y")
 print(y)
 print("x")
 print(x)
-
-temp = np.array(clean_sims)
 
 print("prediction_scrum_df")
 print(prediction_scrum_df)
