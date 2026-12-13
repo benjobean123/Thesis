@@ -20,11 +20,17 @@ with open('clean_data_scrum.pickle', 'rb') as handle:
   data = pickle.load(handle)
 
 sim_names = list(data.keys())
-print("Sim Names")
-print(len(sim_names))
+#print("Sim Names")
+#print(len(sim_names))
 
 
 clean_sims = [data[name] for name in sim_names]
+for i, sim in enumerate(clean_sims):
+    print(f"\nSimulation {i}")
+    print(sim["Name"].unique())
+    print(sim["Name"].dtype)
+    print(sim["Name"].value_counts(dropna=False))
+
 #print(clean_sims)
 # Median + Mode => 7 - 12
 # Low: 7,8

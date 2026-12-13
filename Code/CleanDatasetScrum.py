@@ -210,7 +210,7 @@ print("just printed high functioning DF")
 mediumFunctioningDFClean = mediumFunctioningDF
 for i in range(len(mediumFunctioningDF)):
   try:
-    medFunctioningDFNames[i] = clean_sim_scrum_data(mediumFunctioningDF[i])
+    mediumFunctioningDFClean[i] = clean_sim_scrum_data(mediumFunctioningDF[i])
   except Exception as e:
     print("\n")
     #print(i, medFunctioningDFNames[i], e)
