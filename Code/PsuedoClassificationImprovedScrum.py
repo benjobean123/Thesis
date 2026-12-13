@@ -126,8 +126,11 @@ print(x)
 print("prediction_scrum_df")
 print(prediction_scrum_df)
 
+## Create Train Test Split
+
 X_train, X_test, Y_train, Y_test = train_test_split(x, y, test_size=0.25, random_state=2)
 
+## Evaluate Decision Tree Regressor
 
 rgr_tree = DecisionTreeRegressor(random_state=22).fit(X_train, Y_train)
 
@@ -144,7 +147,7 @@ importance = rgr_tree.feature_importances_
 for i, v in enumerate(importance):
   print(f"{x.columns[i]}:\t\t{v}")
 
-
+## Evaluate Decision Tree Classifier
 
 clf_tree = DecisionTreeClassifier(random_state=21).fit(X_train, Y_train)
 Y_pred = clf_tree.predict(X_test)
@@ -162,11 +165,7 @@ for i, v in enumerate(importance):
 
 print("\n")
 
-
-
-
-
-
+## Evaluate Random Forest Classifer
 
 clf = RandomForestClassifier(random_state=2).fit(X_train, Y_train)
 Y_pred = clf.predict(X_test)
@@ -184,10 +183,6 @@ for i, v in enumerate(importance):
 
 
 
-
-
-
-
 test = SelectKBest(score_func=f_classif, k=5)
 fit = test.fit(X_train, Y_train)
 print("\n\n[ANOVA F Value Feature Scores]") 
@@ -196,8 +191,7 @@ for s in fit.scores_:
   print("\t\t", s)
 print(fit.get_feature_names_out())
 
-
-
+## Evaluate Random Forest Regressor
 
 rgr_tree = RandomForestRegressor(random_state=22).fit(X_train, Y_train)
 Y_pred = rgr_tree.predict(X_test)
@@ -212,13 +206,24 @@ importance = rgr_tree.feature_importances_
 for i, v in enumerate(importance):
   print(f"{x.columns[i]}:\t\t{v}")
 
-
+## Evaluate SVM Classifier
 
 clf = make_pipeline(StandardScaler(), SVC(gamma='auto'))
 clf.fit(X_train, Y_train)
+
+Y_pred = clf.predict(X_test)
 print("\n\n[SVM Classifier]")
 print("Time:", timeit.timeit('clf.predict(X_test)', globals=globals(), number=1000)/1000)
 print(clf.score(X_test, Y_test))
+
+print("Actual:", Y_test.to_numpy())
+print("Predicted:", Y_pred)
+print("Accuracy:", metrics.accuracy_score(Y_test, Y_pred))
+
+print("Confusion Matrix:")
+print(metrics.confusion_matrix(Y_test, Y_pred, labels=[1, 2, 3]))
+
+
 
 test = SelectKBest(score_func=f_classif, k=5)
 fit = test.fit(X_train, Y_train)
@@ -233,6 +238,7 @@ print("\n\n[SVM Classifier - K Best]")
 print("Time:", timeit.timeit('clf.predict(kx_test)', globals=globals(), number=1000)/1000)
 print(clf.score(kx_test, ky_test))
 
+## Evaluate MLP Classifier - ADAM
 
 clf = MLPClassifier(random_state=2)
 clf.fit(X_train, Y_train)
@@ -240,6 +246,7 @@ print("\n\n[MLP Classifier - Adam]")
 print("Time:", timeit.timeit('clf.predict(X_test)', globals=globals(), number=1000)/1000)
 print(clf.score(X_test, Y_test))
 
+## Evaluate MLP Classifier - LBFGS
 
 clf = MLPClassifier(solver="lbfgs", random_state=2)
 clf.fit(X_train, Y_train)
